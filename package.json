@@ -1,6 +1,6 @@
 {
   "name": "peertube-plugin-admin-message",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "動画・配信ページに、インスタンス管理者からのメッセージとローテーション表示する画像バナーを表示するプラグインです。",
   "homepage": "https://github.com/PYU224/peertube-plugin-admin-message",
   "author": "PYU224",

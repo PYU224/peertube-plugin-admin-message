@@ -120,9 +120,18 @@
 
 /* ------------------------------------------------------------------ Images */
 
+/*
+ * Appearance settings arrive as custom properties set on .admin-message-showcase:
+ *   --admin-message-image-width          custom width (px), never wider than the available space
+ *   --admin-message-image-align          start | center | end
+ *   --admin-message-image-border-width   border width (px)
+ *   --admin-message-image-border-color   border colour (defaults to the message style colour)
+ *   --admin-message-image-radius         corner radius (px)
+ */
 .admin-message-showcase {
   display: grid;
-  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: var(--admin-message-image-align, center);
   align-items: center;
 }
 
@@ -141,12 +150,35 @@
   visibility: visible;
 }
 
-.admin-message-showcase-image {
+/* Two classes, to win over ".admin-message img" when the images are inside the message box */
+.admin-message-showcase .admin-message-showcase-image {
+  box-sizing: border-box;
   display: block;
+  width: var(--admin-message-image-width, auto);
   max-width: 100%;
   height: auto;
-  margin: 0 auto;
+  margin: 0;
+  border: var(--admin-message-image-border-width, 0) solid
+    var(--admin-message-image-border-color, var(--admin-message-accent, var(--fg-300, #888)));
+  border-radius: var(--admin-message-image-radius, 0);
 }
+
+/* Full width: the item and the image fill the available width */
+.admin-message-showcase-full .admin-message-showcase-item {
+  justify-self: stretch;
+}
+
+.admin-message-showcase-full .admin-message-showcase-image {
+  width: 100%;
+}
+
+/* Inside the message box */
+.admin-message .admin-message-showcase-inside {
+  margin: 12px 0;
+}
+
+.admin-message .admin-message-showcase-inside:first-child { margin-top: 0; }
+.admin-message .admin-message-showcase-inside:last-child { margin-bottom: 0; }
 
 .admin-message-showcase-dots {
   grid-area: 2 / 1;
@@ -170,6 +202,14 @@
 .admin-message-showcase-dot[aria-current='true'] {
   background-color: #555;
   background-color: var(--fg-300, #555);
+}
+
+.admin-message .admin-message-showcase-dot {
+  background-color: color-mix(in srgb, currentcolor 25%, transparent);
+}
+
+.admin-message .admin-message-showcase-dot[aria-current='true'] {
+  background-color: currentcolor;
 }
 
 .admin-message-showcase-dot:focus-visible {

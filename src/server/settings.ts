@@ -1,6 +1,7 @@
 import type { RegisterServerOptions } from '@peertube/peertube-types'
 import {
   CLIENT_ROUTE,
+  DEFAULT_IMAGES_WIDTH,
   DEFAULT_MAX_SIZE_MB,
   DEFAULT_ROTATION_INTERVAL_SECONDS,
   SETTING
@@ -96,8 +97,87 @@ export function registerSettings (registerSetting: RegisterServerOptions['regist
     name: SETTING.imagesPosition,
     label: 'Image banner position',
     type: 'select',
-    options: POSITION_OPTIONS,
+    options: [
+      ...POSITION_OPTIONS,
+      { label: 'Inside the message box, above the text', value: 'inside-message-top' },
+      { label: 'Inside the message box, below the text', value: 'inside-message-bottom' }
+    ],
     default: 'before-description',
+    descriptionHTML: 'When the message is not displayed, images placed inside the message box are shown at the message position.',
+    private: false
+  })
+
+  registerSetting({
+    name: SETTING.imagesSize,
+    label: 'Image display size',
+    type: 'select',
+    options: [
+      { label: 'Original size (reduced to fit the screen)', value: 'original' },
+      { label: 'Full width', value: 'full' },
+      { label: 'Custom width', value: 'custom' }
+    ],
+    default: 'original',
+    descriptionHTML: 'Images never exceed the available width: they shrink on small screens.',
+    private: false
+  })
+
+  registerSetting({
+    name: SETTING.imagesWidth,
+    label: 'Image width (px)',
+    type: 'input',
+    default: String(DEFAULT_IMAGES_WIDTH),
+    descriptionHTML: 'Between 50 and 2000 px. The height follows the image proportions.',
+    private: false
+  })
+
+  registerSetting({
+    name: SETTING.imagesAlign,
+    label: 'Image alignment',
+    type: 'select',
+    options: [
+      { label: 'Center', value: 'center' },
+      { label: 'Left', value: 'left' },
+      { label: 'Right', value: 'right' }
+    ],
+    default: 'center',
+    private: false
+  })
+
+  registerSetting({
+    name: SETTING.imagesBorderWidth,
+    label: 'Image border',
+    type: 'select',
+    options: [
+      { label: 'None', value: '0' },
+      { label: 'Thin (1px)', value: '1' },
+      { label: 'Normal (2px)', value: '2' },
+      { label: 'Thick (4px)', value: '4' },
+      { label: 'Extra thick (8px)', value: '8' }
+    ],
+    default: '0',
+    private: false
+  })
+
+  registerSetting({
+    name: SETTING.imagesBorderColor,
+    label: 'Image border colour',
+    type: 'input',
+    default: '',
+    descriptionHTML: 'A CSS colour such as #ff9800, rgb(255, 152, 0) or orange. Leave empty to use the colour of the message style.',
+    private: false
+  })
+
+  registerSetting({
+    name: SETTING.imagesBorderRadius,
+    label: 'Image corners',
+    type: 'select',
+    options: [
+      { label: 'Square', value: '0' },
+      { label: 'Slightly rounded (4px)', value: '4' },
+      { label: 'Rounded (8px)', value: '8' },
+      { label: 'Very rounded (16px)', value: '16' }
+    ],
+    default: '0',
     private: false
   })
 

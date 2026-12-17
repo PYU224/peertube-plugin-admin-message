@@ -1,8 +1,13 @@
 import type { RegisterClientOptions } from '@peertube/peertube-types/client'
 import {
+  DEFAULT_IMAGES_WIDTH,
   DEFAULT_ROTATION_INTERVAL_SECONDS,
+  IMAGES_BORDER_RADII,
+  IMAGES_BORDER_WIDTHS,
   type InsertPosition,
+  MAX_IMAGES_WIDTH,
   MAX_ROTATION_INTERVAL_SECONDS,
+  MIN_IMAGES_WIDTH,
   MIN_ROTATION_INTERVAL_SECONDS,
   type PublicImage,
   ROUTE,
@@ -10,6 +15,7 @@ import {
   SETTING,
   normalizeLink,
   toBoolean,
+  toImagesPosition,
   toInsertPosition,
   toNumberInRange
 } from '../shared/constants'
@@ -59,7 +65,22 @@ export function register ({ registerHook, peertubeHelpers }: RegisterClientOptio
       images?.stop()
       return
     }
-    if (images) blocks.push(images.block)
+
+    if (images) {
+      const { element, position } = images
+      if (position === 'inside-message-top' || position === 'inside-message-bottom') {
+        if (message) {
+          element.classList.add('admin-message-showcase-inside')
+          if (position === 'inside-message-top') message.element.prepend(element)
+          else message.element.append(element)
+        } else {
+          // No message: show the images alone, where the message would be
+          blocks.push({ kind: 'images', position: toInsertPosition(settings[SETTING.messagePosition], 'after-description'), element })
+        }
+      } else {
+        blocks.push({ kind: 'images', position, element })
+      }
+    }
 
     if (blocks.length === 0) return
 
@@ -153,14 +174,42 @@ export function register ({ registerHook, peertubeHelpers }: RegisterClientOptio
     )
 
     const showcase = buildShowcase(images, mode, intervalSeconds)
+    applyAppearance(showcase.element, settings)
 
     return {
-      block: {
-        kind: 'images' as const,
-        position: toInsertPosition(settings[SETTING.imagesPosition], 'before-description'),
-        element: showcase.element
-      },
+      element: showcase.element,
+      position: toImagesPosition(settings[SETTING.imagesPosition], 'before-description'),
       stop: showcase.stop
+    }
+  }
+
+  // Size, alignment and border, passed to the CSS through custom properties
+  function applyAppearance (element: HTMLElement, settings: Record<string, unknown>) {
+    const size = settings[SETTING.imagesSize]
+    if (size === 'full') {
+      element.classList.add('admin-message-showcase-full')
+    } else if (size === 'custom') {
+      const width = toNumberInRange(settings[SETTING.imagesWidth], DEFAULT_IMAGES_WIDTH, MIN_IMAGES_WIDTH, MAX_IMAGES_WIDTH)
+      element.style.setProperty('--admin-message-image-width', `${Math.round(width)}px`)
+    }
+
+    const align = settings[SETTING.imagesAlign]
+    const justify = align === 'left' ? 'start' : align === 'right' ? 'end' : 'center'
+    element.style.setProperty('--admin-message-image-align', justify)
+
+    const borderWidth = String(settings[SETTING.imagesBorderWidth] ?? '0')
+    if ((IMAGES_BORDER_WIDTHS as readonly string[]).includes(borderWidth) && borderWidth !== '0') {
+      element.style.setProperty('--admin-message-image-border-width', `${borderWidth}px`)
+
+      const color = String(settings[SETTING.imagesBorderColor] ?? '').trim()
+      if (color && CSS.supports('color', color)) {
+        element.style.setProperty('--admin-message-image-border-color', color)
+      }
+    }
+
+    const radius = String(settings[SETTING.imagesBorderRadius] ?? '0')
+    if ((IMAGES_BORDER_RADII as readonly string[]).includes(radius) && radius !== '0') {
+      element.style.setProperty('--admin-message-image-radius', `${radius}px`)
     }
   }
 

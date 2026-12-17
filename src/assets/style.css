@@ -1,0 +1,315 @@
+/*
+ * Admin message plugin styles.
+ * Colours derive from the theme variables of PeerTube 7+ (--bg, --fg, --fg-300...),
+ * so the blocks follow light and dark themes. Plain colours are declared first as a fallback.
+ * Class names avoid "ad", "banner", "promo"...: content blockers hide matching elements.
+ */
+
+/* ------------------------------------------------------------------ Groups */
+
+.admin-message-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.admin-message-group-before-player {
+  margin-top: 0;
+}
+
+/* ------------------------------------------------------------------ Message */
+
+.admin-message {
+  --admin-message-accent: #2196f3;
+
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 4px solid var(--admin-message-accent);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  background-color: #e3f2fd;
+  color: #0d47a1;
+  background-color: color-mix(in srgb, var(--admin-message-accent) 14%, var(--bg, #fff));
+  color: color-mix(in srgb, var(--admin-message-accent) 30%, var(--fg, #1a202c));
+}
+
+.admin-message-info { --admin-message-accent: #2196f3; }
+.admin-message-warning { --admin-message-accent: #ff9800; background-color: #fff3e0; color: #e65100; }
+.admin-message-success { --admin-message-accent: #4caf50; background-color: #e8f5e8; color: #2e7d32; }
+.admin-message-error { --admin-message-accent: #f44336; background-color: #ffebee; color: #c62828; }
+.admin-message-default { --admin-message-accent: #757575; background-color: #f5f5f5; color: #424242; }
+
+.admin-message-warning,
+.admin-message-success,
+.admin-message-error,
+.admin-message-default {
+  background-color: color-mix(in srgb, var(--admin-message-accent) 14%, var(--bg, #fff));
+  color: color-mix(in srgb, var(--admin-message-accent) 30%, var(--fg, #1a202c));
+}
+
+.admin-message-default {
+  --admin-message-accent: var(--fg-300, #757575);
+}
+
+.admin-message-transparent {
+  padding: 0;
+  border-left: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: inherit;
+}
+
+.admin-message-size-large { font-size: 18px; }
+.admin-message-size-extra-large { font-size: 20px; }
+
+.admin-message > :first-child { margin-top: 0; }
+.admin-message > :last-child { margin-bottom: 0; }
+
+.admin-message p { margin: 0 0 0.6em; }
+
+.admin-message a {
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.admin-message a:hover { opacity: 0.8; }
+
+.admin-message-transparent a { color: var(--primary, #007bff); }
+
+.admin-message ul,
+.admin-message ol {
+  margin: 0.4em 0;
+  padding-left: 1.5em;
+}
+
+.admin-message li { margin: 0.2em 0; }
+
+.admin-message h1,
+.admin-message h2,
+.admin-message h3,
+.admin-message h4,
+.admin-message h5,
+.admin-message h6 {
+  margin: 0.6em 0 0.4em;
+  font-weight: 600;
+  line-height: 1.3;
+  color: inherit;
+}
+
+.admin-message h1 { font-size: 1.6em; }
+.admin-message h2 { font-size: 1.5em; }
+.admin-message h3 { font-size: 1.4em; }
+.admin-message h4 { font-size: 1.3em; }
+.admin-message h5 { font-size: 1.2em; }
+.admin-message h6 { font-size: 1.1em; }
+
+.admin-message img {
+  max-width: 100%;
+  height: auto;
+}
+
+.admin-message code {
+  padding: 0 0.25em;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+}
+
+/* ------------------------------------------------------------------ Images */
+
+.admin-message-showcase {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+}
+
+/* Every image shares the same cell: the block keeps the height of the tallest one, no layout shift */
+.admin-message-showcase-item {
+  grid-area: 1 / 1;
+  display: block;
+  max-width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+.admin-message-showcase-item-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.admin-message-showcase-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.admin-message-showcase-dots {
+  grid-area: 2 / 1;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin-message-showcase-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #bbb;
+  background-color: var(--bg-secondary-500, #bbb);
+  cursor: pointer;
+}
+
+.admin-message-showcase-dot[aria-current='true'] {
+  background-color: #555;
+  background-color: var(--fg-300, #555);
+}
+
+.admin-message-showcase-dot:focus-visible {
+  outline: 2px solid var(--primary, #2196f3);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ Animation */
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-message-group {
+    animation: admin-message-fade-in 0.3s ease-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-message-showcase-item {
+    transition: none;
+  }
+}
+
+@keyframes admin-message-fade-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------------------------------------------ Mobile */
+
+@media (max-width: 768px) {
+  .admin-message-group { margin: 10px 0; }
+
+  .admin-message {
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  .admin-message-transparent { padding: 0; }
+  .admin-message-size-large { font-size: 17px; }
+  .admin-message-size-extra-large { font-size: 19px; }
+}
+
+/* ------------------------------------------------------------------ Management page */
+
+.admin-message-manager {
+  max-width: 900px;
+  padding-top: 20px;
+  padding-bottom: 40px;
+}
+
+.admin-message-manager-busy {
+  cursor: progress;
+}
+
+.admin-message-manager-busy button {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.admin-message-manager-section {
+  margin-top: 30px;
+}
+
+.admin-message-manager-field {
+  margin-bottom: 12px;
+}
+
+.admin-message-manager-field label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.admin-message-manager-field input[type='url'],
+.admin-message-manager-field input[type='text'] {
+  width: 100%;
+  max-width: 500px;
+}
+
+.admin-message-manager-hint {
+  margin: 4px 0 8px;
+  color: var(--fg-300, #666);
+  font-size: 0.9em;
+}
+
+.admin-message-manager-warning {
+  font-weight: 600;
+}
+
+.admin-message-manager-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 200px;
+  margin: 8px 0;
+}
+
+.admin-message-manager-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin-message-manager-progress {
+  color: var(--fg-300, #666);
+}
+
+.admin-message-manager-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-message-manager-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--bg-secondary-450, #ddd);
+  border-radius: 8px;
+}
+
+.admin-message-manager-item-preview {
+  flex: 0 0 240px;
+  max-width: 100%;
+}
+
+.admin-message-manager-thumb {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+}
+
+.admin-message-manager-item-body {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.admin-message-manager-danger {
+  background-color: #dc3545;
+  background-color: var(--red, #dc3545);
+  color: #fff;
+}

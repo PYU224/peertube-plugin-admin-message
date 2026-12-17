@@ -11,6 +11,10 @@ const MESSAGE_SETTINGS: string[] = [
 const IMAGE_SETTINGS: string[] = [
   SETTING.imagesPosition,
   SETTING.imagesRotationMode,
+  SETTING.imagesSize,
+  SETTING.imagesAlign,
+  SETTING.imagesBorderWidth,
+  SETTING.imagesBorderRadius,
   SETTING.imagesMaxSizeMb
 ]
 
@@ -25,16 +29,26 @@ export function register ({ registerSettingsScript }: RegisterClientOptions) {
       if (MESSAGE_SETTINGS.includes(name)) return !messageOn
       if (IMAGE_SETTINGS.includes(name)) return !imagesOn
 
-      if (name === SETTING.imagesRotationInterval) {
-        return !imagesOn || formValues[SETTING.imagesRotationMode] === 'random'
-      }
+      switch (name) {
+        case SETTING.imagesRotationInterval:
+          return !imagesOn || formValues[SETTING.imagesRotationMode] === 'random'
 
-      if (name === SETTING.samePositionOrder) {
-        return !messageOn || !imagesOn ||
-          (formValues[SETTING.messagePosition] ?? 'after-description') !== (formValues[SETTING.imagesPosition] ?? 'before-description')
-      }
+        case SETTING.imagesWidth:
+          return !imagesOn || formValues[SETTING.imagesSize] !== 'custom'
 
-      return false
+        case SETTING.imagesBorderColor:
+          return !imagesOn || String(formValues[SETTING.imagesBorderWidth] ?? '0') === '0'
+
+        case SETTING.samePositionOrder: {
+          const imagesPosition = formValues[SETTING.imagesPosition] ?? 'before-description'
+          return !messageOn || !imagesOn ||
+            String(imagesPosition).startsWith('inside-message') ||
+            (formValues[SETTING.messagePosition] ?? 'after-description') !== imagesPosition
+        }
+
+        default:
+          return false
+      }
     }
   })
 }

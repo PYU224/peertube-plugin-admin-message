@@ -108,11 +108,14 @@ describe('registration', () => {
     const names = registered.map(s => s.name)
     for (const name of [ 'enable-admin-message', 'admin-message-content', 'message-style', 'font-size', 'insert-position',
       'show-on-video-pages', 'show-on-live-pages', 'enable-banner', 'banner-insert-position', 'banner-rotation-mode',
-      'banner-rotation-interval', 'banner-max-size-mb', 'same-position-order' ]) {
+      'banner-rotation-interval', 'banner-max-size-mb', 'same-position-order', 'banner-size', 'banner-width',
+      'banner-align', 'banner-border-width', 'banner-border-color', 'banner-border-radius' ]) {
       assert.ok(names.includes(name), name)
     }
     assert.ok(registered.every(s => s.private === false))
     assert.ok(registered.find(s => s.name === 'insert-position').options.some(o => o.value === 'before-player'))
+    const imagePositions = registered.find(s => s.name === 'banner-insert-position').options.map(o => o.value)
+    assert.ok(imagePositions.includes('inside-message-top') && imagePositions.includes('inside-message-bottom'))
   })
 
   it('deletes unreferenced old files at startup', async () => {

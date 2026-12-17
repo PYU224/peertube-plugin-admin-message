@@ -19,6 +19,12 @@ export const SETTING = {
   imagesRotationInterval: 'banner-rotation-interval',
   imagesMaxSizeMb: 'banner-max-size-mb',
   imagesManageLink: 'banner-manage-link',
+  imagesSize: 'banner-size',
+  imagesWidth: 'banner-width',
+  imagesAlign: 'banner-align',
+  imagesBorderWidth: 'banner-border-width',
+  imagesBorderColor: 'banner-border-color',
+  imagesBorderRadius: 'banner-border-radius',
 
   // Both
   samePositionOrder: 'same-position-order'
@@ -31,6 +37,19 @@ export const INSERT_POSITIONS: readonly InsertPosition[] = [
   'after-description',
   'after-comments'
 ]
+
+// The images can also be placed inside the message box
+export type ImagesPosition = InsertPosition | 'inside-message-top' | 'inside-message-bottom'
+export const IMAGES_POSITIONS: readonly ImagesPosition[] = [ ...INSERT_POSITIONS, 'inside-message-top', 'inside-message-bottom' ]
+
+export type ImagesSize = 'original' | 'full' | 'custom'
+export type ImagesAlign = 'center' | 'left' | 'right'
+export const IMAGES_BORDER_WIDTHS = [ '0', '1', '2', '4', '8' ] as const
+export const IMAGES_BORDER_RADII = [ '0', '4', '8', '16' ] as const
+
+export const DEFAULT_IMAGES_WIDTH = 600
+export const MIN_IMAGES_WIDTH = 50
+export const MAX_IMAGES_WIDTH = 2000
 
 export type RotationMode = 'interval' | 'random'
 export type SamePositionOrder = 'message-first' | 'images-first'
@@ -162,6 +181,10 @@ export function toNumberInRange (value: unknown, defaultValue: number, min: numb
   const parsed = typeof value === 'number' ? value : parseFloat(String(value ?? ''))
   if (!Number.isFinite(parsed)) return defaultValue
   return Math.min(max, Math.max(min, parsed))
+}
+
+export function toImagesPosition (value: unknown, defaultValue: ImagesPosition): ImagesPosition {
+  return IMAGES_POSITIONS.includes(value as ImagesPosition) ? value as ImagesPosition : defaultValue
 }
 
 export function toInsertPosition (value: unknown, defaultValue: InsertPosition): InsertPosition {

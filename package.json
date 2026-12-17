@@ -1,12 +1,15 @@
 {
   "name": "peertube-plugin-admin-message",
-  "version": "1.1.4",
-  "description": "動画・配信ページの説明欄下にインスタンス管理者からのメッセージを表示するプラグインです。",
-  "main": "./main.js",
+  "version": "2.0.0",
+  "description": "動画・配信ページに、インスタンス管理者からのメッセージとローテーション表示する画像バナーを表示するプラグインです。",
   "homepage": "https://github.com/PYU224/peertube-plugin-admin-message",
   "author": "PYU224",
   "bugs": "https://github.com/PYU224/peertube-plugin-admin-message/issues",
   "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PYU224/peertube-plugin-admin-message.git"
+  },
   "engine": {
     "peertube": ">=7.0.0"
   },
@@ -16,39 +19,65 @@
     "admin",
     "message",
     "notification",
-    "announcement"
+    "announcement",
+    "banner",
+    "image"
   ],
+  "library": "./dist/server/main.js",
+  "main": "./dist/server/main.js",
   "clientScripts": [
     {
-      "script": "dist/video-watch-client-plugin.js",
+      "script": "dist/client/video-watch-client-plugin.js",
       "scopes": [
         "video-watch"
+      ]
+    },
+    {
+      "script": "dist/client/common-client-plugin.js",
+      "scopes": [
+        "common"
+      ]
+    },
+    {
+      "script": "dist/client/admin-plugin-client-plugin.js",
+      "scopes": [
+        "admin-plugin"
       ]
     }
   ],
   "css": [
-    "dist/admin-message-styles.css"
+    "dist/assets/style.css"
   ],
   "staticDirs": {},
-  "library": "./main.js",
-  "scripts": {
-    "build": "npm run clean && npm run build:client && npm run build:css",
-    "build:client": "tsc",
-    "build:css": "node -e \"const fs = require('fs'); const path = require('path'); if (!fs.existsSync('dist')) fs.mkdirSync('dist'); fs.copyFileSync('src/admin-message-styles.css', 'dist/admin-message-styles.css');\"",
-    "dev": "npm run build && npm run dev:watch",
-    "dev:watch": "tsc --watch",
-    "clean": "node -e \"const fs = require('fs'); if (fs.existsSync('dist')) fs.rmSync('dist', { recursive: true });\"",
-    "prepublishOnly": "npm run build"
+  "translations": {
+    "ja-JP": "./languages/ja.json"
   },
   "files": [
-    "main.js",
     "dist/",
-    "README.md"
+    "languages/",
+    "README.md",
+    "LICENSE"
   ],
-  "dependencies": {},
-  "devDependencies": {
-    "@peertube/peertube-types": "^7.2.1",
-    "typescript": "^5.3.0"
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run typecheck && npm run lint && npm run build && npm test",
+    "prepublishOnly": "npm run check"
   },
-  "translations": {}
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@peertube/peertube-types": "^9.0.1",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.20.8",
+    "dompurify": "^3.5.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "express": "^4.22.3",
+    "markdown-it": "^15.1.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
 }
